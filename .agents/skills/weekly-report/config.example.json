@@ -1,0 +1,23 @@
+{
+  "_readme": "复制为 config.json 后填写真实值；config.json 已在 .gitignore 中，禁止提交。字段说明见 README.md",
+  "sheetName": "示例需求看板",
+  "columns": { "status": "A", "name": "B", "dev": "C", "recv": "D", "product": "E", "link": "F", "remark": "G" },
+  "reqNode": "",
+  "folderId": "",
+  "notifyTo": "",
+  "devOrder": ["张三", "李四", "王五", "赵六"],
+  "devUidMap": { "张三": "EXAMPLE0001", "李四": "EXAMPLE0002" },
+  "releasedPrefix": "已发布",
+  "pendingStatus": "待发布",
+  "fullProgressStatuses": ["待发布", "测试中", "已发布"],
+  "rowFill": { "已发布": "B0D4CC", "待发布": "D8ECE7", "hold": "F9DDB2" },
+  "newTag": { "text": "【本周新增】", "color": "FE0300" },
+  "tagRules": { "h5Pattern": "h5|移动端", "h5Tag": "【H5】", "defaultTag": "【PC端】" },
+  "linkColor": "0563C1",
+  "titleSuffix": "周报",
+  "tableHeaders": ["开发人员", "需求", "进度", "产品", "备注"],
+  "noneText": "暂无",
+  "summaryTemplate": "本周新增 {N} 个需求，发布 {M} 个需求，待发布 {K} 个需求",
+  "headings": { "summary": "当前总体需求进度汇总", "nextTitle": "下周需求安排", "nextBody": "下周需求可灵活安排" },
+  "inquiryTemplate": "{dev}，你看下{name}需求怎么没有{what}呢"
+}

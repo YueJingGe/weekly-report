@@ -1,0 +1,9 @@
+config.json
+node_modules/
+requirements.xlsx
+weekly-report.docx
+title.txt
+inquiries.json
+existing.json
+.run/
+.DS_Store

@@ -5,7 +5,13 @@ description: 生成需求周报：解析需求表 xlsx 中最新一周块（表�
 
 # 周报生成 Skill（通用模板）
 
-所有命令在本次运行的当前工作目录内运行（automation 环境按 memory 自适应，含依赖安装；手动运行先建目录、从 skill 目录拷贝 generate.mjs 与 config.json（无 config.json 时先拷 config.example.json 为 config.json 并填写）、`npm i xlsx docx`；干跑验证可再拷同目录 需求表示例.xlsx 为 requirements.xlsx）。所有 ID 一律从命令回执或 config.json 程序化提取，禁止手打眼抄。任一步失败：停止后续步骤、保留本地产物、单聊通知 <config.notifyTo> "周报生成失败：<步骤序号+错误摘要>"。
+## 范围与边界
+- 工作目录：所有运行（automation 与手动一律）先在当前工作目录 `mkdir -p .run && cd .run`，步骤1-5 全部在 .run 内执行，不污染仓库根目录
+- 依赖：automation 环境按 memory 自适应、含依赖安装；手动运行从 skill 目录拷贝 generate.mjs 与 config.json（无 config.json 时先拷 config.example.json 为 config.json 并填写），再 `npm i xlsx docx`；干跑验证可再拷同目录 需求表示例.xlsx 为 requirements.xlsx
+- 落盘文件固定命名（禁止自创其他文件名）：requirements.xlsx（步骤1 取数）、weekly-report.docx / title.txt / inquiries.json（步骤2 产出）、existing.json（步骤4.1 列表回执）、verify.json（步骤4.4 回执验证）、err.log（stderr 日志）
+- 日志：步骤1-5 各命令 stderr 统一追加 `2>> err.log`；失败通知的错误摘要从 err.log 读取
+- ID 提取：所有 ID 一律从命令回执或 config.json 程序化提取，禁止手打眼抄
+- 失败处理：任一步失败 → 停止后续步骤、保留本地产物、单聊通知 <config.notifyTo> "周报生成失败：<步骤序号+错误摘要>"
 
 ## 执行流程
 1. 取数：`dws drive download --node <config.reqNode> --output requirements.xlsx --overwrite --format json`
@@ -18,7 +24,7 @@ description: 生成需求周报：解析需求表 xlsx 中最新一周块（表�
    1. `dws drive +list --folder <config.folderId> --format json > existing.json`（folderId 为空则跳过重名校验与 --folder 参数）
    2. 重名校验：基础标题=title.txt；已被占用则按 `基础标题1`、`基础标题2`… 取第一个未占用名写回 title.txt
    3. `dws doc +import --file ./weekly-report.docx --name "$(cat title.txt)" [--folder <config.folderId>] --yes --format json`
-   4. 回执验证：`dws drive +list --folder <config.folderId> --format json`，确认返回名称**去掉扩展名（如 .adoc）后**等于 title.txt；不在=按失败处理
+   4. 回执验证：`dws drive +list --folder <config.folderId> --format json > verify.json`，确认 verify.json 中返回名称**去掉扩展名（如 .adoc）后**等于 title.txt；不在=按失败处理
    - URL=返回的 url 字段；无 url 则拼 `https://alidocs.dingtalk.com/i/nodes/` + 返回的 nodeId
 5. 通知：`dws chat +dm --to <config.notifyTo> --content "周报写好了，请检查：<URL>" --yes --format json`；`<URL>` 为占位符，必须替换为真实链接后才可发送；"无法追问"名单非空时追加一行声明
 

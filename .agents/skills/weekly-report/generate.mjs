@@ -13,7 +13,7 @@ const die = msg => { console.error(msg); process.exit(1); };
 const cfgPath = process.env.WR_CONFIG || path.join(process.cwd(), 'config.json');
 if (!fs.existsSync(cfgPath)) die('config.json 不存在：请复制 config.example.json 为 config.json 并填写；真实配置不要提交到 git');
 const CFG = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
-for (const k of ['sheetName', 'columns', 'devOrder', 'rowFill', 'newTag', 'summaryTemplate', 'headings', 'noneText'])
+for (const k of ['sheetName', 'columns', 'devOrder', 'newTag', 'tagRules', 'summaryTemplate', 'headings', 'noneText'])
   if (!(k in CFG)) die(`config.json 缺字段：${k}`);
 const COL = {};
 for (const [k, letter] of Object.entries(CFG.columns)) COL[k] = XLSX.utils.decode_cell(letter + '1').c;
@@ -122,7 +122,7 @@ const K = rows.filter(x => x.status === (CFG.pendingStatus || '待发布')).leng
 
 // ---- 追问清单 ----
 const inquiries = [];
-const tpl = CFG.inquiryTemplate || '{dev}，你看下{name}需求怎么没有{what}呢';
+const tpl = CFG.inquiryTemplate || '{dev}你好，打扰了～整理周报时发现「{name}」需求还缺少{what}，麻烦方便时补充一下，辛苦了，谢谢！';
 for (const row of rows) for (const dev of row.devs) {
   const uid = (CFG.devUidMap || {})[dev.replace(/\s/g, '')] || '';
   if (row.missRecv)   inquiries.push({ uid, dev, name: row.name, what: '接收时间', content: tpl.replace('{dev}', dev).replace('{name}', row.name).replace('{what}', '接收时间') });

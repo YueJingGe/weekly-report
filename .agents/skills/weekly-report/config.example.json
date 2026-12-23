@@ -19,5 +19,5 @@
   "noneText": "暂无",
   "summaryTemplate": "本周新增 {N} 个需求，发布 {M} 个需求，待发布 {K} 个需求",
   "headings": { "summary": "当前总体需求进度汇总", "nextTitle": "下周需求安排", "nextBody": "下周需求可灵活安排" },
-  "inquiryTemplate": "{dev}，你看下{name}需求怎么没有{what}呢"
+  "inquiryTemplate": "{dev}你好，打扰了～整理周报时发现「{name}」需求还缺少{what}，麻烦方便时补充一下，辛苦了，谢谢！"
 }

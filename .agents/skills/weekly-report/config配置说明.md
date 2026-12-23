@@ -22,4 +22,4 @@
 | noneText | 是 | 缺字段即报错 | 无人时的合并格文案（如「暂无」） |
 | summaryTemplate | 是 | 缺字段即报错 | 汇总句模板，含 {N}{M}{K} 占位（渲染后仅数字加粗） |
 | headings | 是 | 缺字段即报错 | {summary, nextTitle, nextBody} 三个固定文案 |
-| inquiryTemplate | 否 | 默认「{dev}，你看下{name}需求怎么没有{what}呢」 | 追问消息模板，占位 {dev}{name}{what} |
+| inquiryTemplate | 否 | 默认「{dev}你好，打扰了～整理周报时发现「{name}」需求还缺少{what}，麻烦方便时补充一下，辛苦了，谢谢！」 | 追问消息模板，占位 {dev}{name}{what} |

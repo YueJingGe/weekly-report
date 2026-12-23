@@ -78,6 +78,23 @@ node generate.mjs
 └── err.log              ← 各命令 stderr 日志（跑完整 skill 流程才产生）
 ```
 
+## 遇到的问题
+
+### dws经常登录失败
+
+原因：
+1. 登录态本身短命且旧版无法续期：dws 的 access token 有效期约 2 小时；v1.0.72 存的旧版登录态被服务端关闭了续期通道，token 一过期就只能人工重登
+2. 沙箱放大：定时任务跑在 Codex 沙箱里，写 `~/.dws/.data.lock` 被拒了，终端里新登录的态它根本用不了；旧的"拷到 /tmp"方案只拷到元数据、拿不到有效 token，且 /tmp 重启即丢
+
+解决：
+1. 升级dws：dws upgrade → v1.0.73（新版登录态带 30 天 refresh token）
+2. dws 配置目录改为仓库内持久、沙箱可写的 .dws-home：SKILL.md、定时任务 prompt、automation memory 三处统一 DWS_CONFIG_DIR=<仓库根>/.dws-home，废弃 ~/.dws 与 /tmp 副本；.gitignore 防登录态入库。
+3. 加步骤0 认证前置：dws auth status 非 true 立即失败并给出终端重登命令，不再空跑设备流；
+
+效果：
+1. token有效期有30天
+2. 30 天内可自动续期，周任务每周四续一次、续期写回 .dws-home 不再被沙箱拦 → 理论上可长期无人值守；唯一残留风险是连续 30 天无成功运行，届时前置检查会明确提示重登。
+
 ## 许可
 
 MIT

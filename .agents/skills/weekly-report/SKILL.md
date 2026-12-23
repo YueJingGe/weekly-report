@@ -7,13 +7,16 @@ description: 生成需求周报：解析需求表 xlsx 中最新一周块（表�
 
 ## 范围与边界
 - 工作目录：所有运行（automation 与手动一律）先在当前工作目录 `mkdir -p .run && cd .run`，步骤1-5 全部在 .run 内执行，不污染仓库根目录
+- dws 配置目录：所有 dws 命令一律先 `export DWS_CONFIG_DIR=<仓库根>/.dws-home`（持久、沙箱可写）；禁止直接用 `~/.dws` 或 /tmp 临时副本
 - 依赖：automation 环境按 memory 自适应、含依赖安装；手动运行从 skill 目录拷贝 generate.mjs 与 config.json（无 config.json 时先拷 config.example.json 为 config.json 并填写），再 `npm i xlsx docx`；干跑验证可再拷同目录 需求表示例.xlsx 为 requirements.xlsx
 - 落盘文件固定命名（禁止自创其他文件名）：requirements.xlsx（步骤1 取数）、weekly-report.docx / title.txt / inquiries.json（步骤2 产出）、existing.json（步骤4.1 列表回执）、verify.json（步骤4.4 回执验证）、err.log（stderr 日志）
 - 日志：步骤1-5 各命令 stderr 统一追加 `2>> err.log`；失败通知的错误摘要从 err.log 读取
 - ID 提取：所有 ID 一律从命令回执或 config.json 程序化提取，禁止手打眼抄
 - 失败处理：任一步失败 → 停止后续步骤、保留本地产物、单聊通知 <config.notifyTo> "周报生成失败：<步骤序号+错误摘要>"
+  - 例外：dws 未登录类失败无法单聊（`dws chat +dm` 自身需登录态），改为在当前运行结果报告
 
 ## 执行流程
+0. 认证前置：`dws auth status --format json`；若 authenticated != true → 按失败处理（摘要："dws 未登录：请在终端执行 `DWS_CONFIG_DIR=<仓库根>/.dws-home dws auth login` 完成授权"），停止后续步骤、不发起设备流；此类失败无法用 dws 单聊通知（通知自身需登录态），只在当前运行结果报告
 1. 取数：`dws drive download --node <config.reqNode> --output requirements.xlsx --overwrite --format json`
    （需求表是在线编辑的 xlsx，**禁用 dws sheet**，它只支持原生 axls）
 2. 解析生成：从 skill 目录拷贝 generate.mjs 与 config.json 到当前工作目录后 `node generate.mjs`

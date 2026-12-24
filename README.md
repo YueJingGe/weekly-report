@@ -78,18 +78,39 @@ node generate.mjs
 └── err.log              ← 各命令 stderr 日志（跑完整 skill 流程才产生）
 ```
 
+## 亮点
+
+1. 当接收时间、状态为空时，裁决为：不失败、留空、反向追问负责人
+
+
 ## 遇到的问题
+
+### 沙箱和 dws 配置不可写的冲突
+
+在 codex 的 config.toml 中配置沙箱只读
+```
+[sandbox_workspace_write]
+    network_access = true
+
+writable_roots = [
+  "/Users/a211026/.dws",
+  "/Users/a211026/Desktop/ai/weekly-report/.agents",
+  "/Users/a211026/Library/Application Support/Qodex/codex/automations/8aaa7386-9975-49f5-a06a-74deed9c7635"
+]
+```
 
 ### dws经常登录失败
 
-原因：
-1. 登录态本身短命且旧版无法续期：dws 的 access token 有效期约 2 小时；v1.0.72 存的旧版登录态被服务端关闭了续期通道，token 一过期就只能人工重登
-2. 沙箱放大：定时任务跑在 Codex 沙箱里，写 `~/.dws/.data.lock` 被拒了，终端里新登录的态它根本用不了；旧的"拷到 /tmp"方案只拷到元数据、拿不到有效 token，且 /tmp 重启即丢
+问题原因：
+1. 登录态本身短命：虽然登录态本身（refresh token）有效期到 2027-01-23，但是 access token 只有 2 小时的寿命；
 
-解决：
-1. 升级dws：dws upgrade → v1.0.73（新版登录态带 30 天 refresh token）
-2. dws 配置目录改为仓库内持久、沙箱可写的 .dws-home：SKILL.md、定时任务 prompt、automation memory 三处统一 DWS_CONFIG_DIR=<仓库根>/.dws-home，废弃 ~/.dws 与 /tmp 副本；.gitignore 防登录态入库。
-3. 加步骤0 认证前置：dws auth status 非 true 立即失败并给出终端重登命令，不再空跑设备流；
+正常机制是 access token 到期时用 refresh token 自动续期、顺便轮换，用户全程无感；但还有原因2
+
+2. 任务在沙箱执行：定时任务跑在 Codex 沙箱里，续期要把新 token 写回 ~/Library/Application Support/dws-cli，沙箱写不了，于是自动续期每次都失败。
+
+
+如何解决：
+1. 在 config.toml 的 writable_roots 里补一行 "/Users/a211026/Library/Application Support/dws-cli"
 
 效果：
 1. token有效期有30天

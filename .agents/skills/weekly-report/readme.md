@@ -17,23 +17,3 @@ SKILL 该写的是：禁止事项（禁自创文件名、禁手打 ID、禁污�
 ```
 dws drive +create-folder --name 周报 --format json   # 返回里的 nodeId 填进 config.json 的 folderId
 ```
-
-# 亮点
-
-1. 当接收时间、状态为空时，裁决为：不失败、留空、反向追问负责人
-
-# 难点
-
-## 沙箱和 dws 配置不可写的冲突
-
-在 codex 的 config.toml 中配置沙箱只读
-```
-[sandbox_workspace_write]
-    network_access = true
-
-writable_roots = [
-  "/Users/a211026/.dws",
-  "/Users/a211026/Desktop/ai/weekly-report/.agents",
-  "/Users/a211026/Library/Application Support/Qodex/codex/automations/8aaa7386-9975-49f5-a06a-74deed9c7635"
-]
-```

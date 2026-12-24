@@ -102,8 +102,8 @@ function parseRow(r) {
   const prodRaw = textAt(r, COL.product).trim().replace(/^\s*产品\s*[:：]\s*/, '');
   if (prodRaw) product = prodRaw.split(/[，,；;、]/).map(s => s.trim()).find(Boolean) || '';
   let remark = '';
-  const gRaw = textAt(r, COL.remark);
-  if (gRaw.includes('备注')) remark = gRaw.slice(gRaw.indexOf('备注') + 2).replace(/^\s*[:：]\s*/, '').trim();
+  const gRaw = textAt(r, COL.remark).trim();
+  if (gRaw) remark = gRaw.includes('备注') ? gRaw.slice(gRaw.indexOf('备注') + 2).replace(/^\s*[:：]\s*/, '').trim() : gRaw;
   return { name, link, status, pubNo, isNew, devs, tag, progress, product, remark,
            missRecv: !md, missStatus: !status, fill: (CFG.rowFill || {})[status] || '' };
 }

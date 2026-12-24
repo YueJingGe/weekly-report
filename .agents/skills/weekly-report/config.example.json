@@ -4,6 +4,7 @@
   "columns": { "status": "A", "name": "B", "dev": "C", "recv": "D", "product": "E", "link": "F", "remark": "G" },
   "reqNode": "",
   "folderId": "",
+  "leaderToMap": { "领导名": "领导名/id/花名" },
   "notifyToMap": { "张三": "EXAMPLE0001" },
   "notifyTemplate": "{to}好，这是我整理的{title}，请查收：{url}",
   "devOrder": ["张三", "李四", "王五", "赵六"],

@@ -7,16 +7,22 @@ description: 生成需求周报：解析需求表 xlsx 中最新一周块（表�
 
 ## 范围与边界
 - 工作目录：所有运行（automation 与手动一律）先在当前工作目录 `mkdir -p .run && cd .run`，步骤1-5 全部在 .run 内执行，不污染仓库根目录
-- dws 配置目录：所有 dws 命令一律先 `export DWS_CONFIG_DIR=<仓库根>/.dws-home`（持久、沙箱可写）；禁止直接用 `~/.dws` 或 /tmp 临时副本
+- dws 配置目录：使用 dws 默认配置目录 `~/.dws`（已加入 Codex writable_roots，沙箱可写）；
+- 凭证边界：登录态由 dws 保存在 `~/Library/Application Support/dws-cli`（沙箱只读），登录与 token 刷新在终端完成；沙箱在终端授权后的 access token 有效期（约 2 小时）内执行步骤1-5
 - 依赖：automation 环境按 memory 自适应、含依赖安装；手动运行从 skill 目录拷贝 generate.mjs 与 config.json（无 config.json 时先拷 config.example.json 为 config.json 并填写），再 `npm i xlsx docx`；干跑验证可再拷同目录 需求表示例.xlsx 为 requirements.xlsx
 - 落盘文件固定命名（禁止自创其他文件名）：requirements.xlsx（步骤1 取数）、weekly-report.docx / title.txt / inquiries.json（步骤2 产出）、existing.json（步骤4.1 列表回执）、verify.json（步骤4.4 回执验证）、err.log（stderr 日志）
 - 日志：步骤1-5 各命令 stderr 统一追加 `2>> err.log`；失败通知的错误摘要从 err.log 读取
 - ID 提取：所有 ID 一律从命令回执或 config.json 程序化提取，禁止手打眼抄
-- 失败处理：任一步失败 → 停止后续步骤、保留本地产物、单聊通知 <config.notifyToMap> 中每个人（按值解析串发送、每人同内容）"周报生成失败：<步骤序号+错误摘要>"
-  - 例外：dws 未登录类失败无法单聊（`dws chat +dm` 自身需登录态），改为在当前运行结果报告
-
+- 失败处理：任一步失败 → 停止后续步骤、保留本地产物、在当前运行结果报告步骤序号+错误摘要
+  
 ## 执行流程
-0. 认证前置：`dws auth status --format json`；若 authenticated != true → 按失败处理（摘要："dws 未登录：请在终端执行 `DWS_CONFIG_DIR=<仓库根>/.dws-home dws auth login` 完成授权"），停止后续步骤、不发起设备流；此类失败无法用 dws 单聊通知（通知自身需登录态），只在当前运行结果报告
+0. 认证引导（每次运行第一步，先于取数）：
+   1. `dws auth status --format json`；`authenticated == true` → 进入步骤1
+   2. `authenticated != true` → **立即结束本次运行**：不取数、不生成、不发布、不追问、不发任何单聊、不在沙箱内发起登录；在运行结果最前面输出引导原文：
+      > 需要你在终端授权（约 1 分钟）：`dws auth login`
+      > 授权完成后回本任务说「继续」，我在 access token 有效期内（约 2 小时）跑完步骤1-5。
+   3. 用户回「继续」后重新执行 0.1 校验；通过才往下走，仍不通过则重复 0.2 引导
+   4. 本步骤不发 dws 单聊（通知自身需登录态），只在当前运行结果报告
 1. 取数：`dws drive download --node <config.reqNode> --output requirements.xlsx --overwrite --format json`
    （需求表是在线编辑的 xlsx，**禁用 dws sheet**，它只支持原生 axls）
 2. 解析生成：从 skill 目录拷贝 generate.mjs 与 config.json 到当前工作目录后 `node generate.mjs`
@@ -59,4 +65,5 @@ generate.mjs 是「周报规则」段的唯一代码实现；规则变更时先�
 - 新增标签色、行背景色与 config 一致且不含第一列
 - 合并与 noneText 规则符合
 - 文档位于 config.folderId 文件夹（回执验证过）
-- 通知含真实链接；追问清单值非空条目均已发送
+- 通知含真实链接；
+- 追问清单值非空条目均已发送

@@ -8,6 +8,7 @@
 | reqNode | 是（取数步用） | 空则取数步报错 | 需求表 dentryUuid：`dws drive +inspect --node <表URL> --format json` 回执程序化提取，禁手打 |
 | folderId | 否 | 空=导入默认位置（组织空间根），跳过重名校验与回执验证 | 周报目标文件夹 nodeId：`dws drive +create-folder` 回执提取 |
 | notifyToMap | 是 | 缺字段或空映射则通知步报错 | 通知对象映射 姓名→解析串：键=姓名（话术 {to}）、值=传给 `dws chat +dm --to` 的解析串（姓名/花名/userId 均可，须唯一命中；纯数字 userId 可能歧义命中多条被拦，如 12345）；发送顺序=JSON 键插入顺序；与 devOrder/devUidMap 独立维护（通知人不必是需求表开发） |
+| leaderToMap | 是 | 缺字段或空映射=weekly-report-notify 按失败处理 | 与 notifyToMap 完全相同（格式、解析规则、发送顺序均一致），仅业务定位不同：领导通知，由 weekly-report-notify 发送 |
 | notifyTemplate | 是 | 缺字段则通知步报错 | 通知话术模板，占位 {to}=当前条目键（姓名）、{title}=文档名（title.txt）、{url}=文档链接 |
 | devOrder | 是 | 空数组=不预置固定人员行 | 表格第一列人员固定序；名单外按首次出现序追加 |
 | devUidMap | 否 | 空映射=所有追问记入"无法追问"名单 | 人员→userId（追问单聊用）；加人时同步 |

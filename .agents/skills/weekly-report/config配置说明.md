@@ -7,7 +7,8 @@
 | columns | 是 | 缺字段即报错 | 列映射：status/name/dev/recv/product/link/remark → 列字母（A-G） |
 | reqNode | 是（取数步用） | 空则取数步报错 | 需求表 dentryUuid：`dws drive +inspect --node <表URL> --format json` 回执程序化提取，禁手打 |
 | folderId | 否 | 空=导入默认位置（组织空间根），跳过重名校验与回执验证 | 周报目标文件夹 nodeId：`dws drive +create-folder` 回执提取 |
-| notifyTo | 是 | 空则通知步报错 | 通知对象：姓名或 userId |
+| notifyToMap | 是 | 缺字段或空映射则通知步报错 | 通知对象映射 姓名→userId：键=姓名（话术 {to}）、值=uid（单聊发送）；发送顺序=JSON 键插入顺序；与 devOrder/devUidMap 独立维护（通知人不必是需求表开发） |
+| notifyTemplate | 是 | 缺字段则通知步报错 | 通知话术模板，占位 {to}=当前条目键（姓名）、{title}=文档名（title.txt）、{url}=文档链接 |
 | devOrder | 是 | 空数组=不预置固定人员行 | 表格第一列人员固定序；名单外按首次出现序追加 |
 | devUidMap | 否 | 空映射=所有追问记入"无法追问"名单 | 人员→userId（追问单聊用）；加人时同步 |
 | releasedPrefix | 否 | 默认「已发布」 | 已发布状态前缀（匹配 `^<前缀>(\d{3,4})$` 提取发布号） |
@@ -22,4 +23,4 @@
 | noneText | 是 | 缺字段即报错 | 无人时的合并格文案（如「暂无」） |
 | summaryTemplate | 是 | 缺字段即报错 | 汇总句模板，含 {N}{M}{K} 占位（渲染后仅数字加粗） |
 | headings | 是 | 缺字段即报错 | {summary, nextTitle, nextBody} 三个固定文案 |
-| inquiryTemplate | 否 | 默认「{dev}你好，打扰了～整理周报时发现「{name}」需求还缺少{what}，麻烦方便时补充一下，辛苦了，谢谢！」 | 追问消息模板，占位 {dev}{name}{what} |
+| inquiryTemplate | 否 | 默认「{dev}好，打扰了～整理周报时发现「{name}」需求还缺少{what}，麻烦方便时补充一下，辛苦了，谢谢！」 | 追问消息模板，占位 {dev}{name}{what} |

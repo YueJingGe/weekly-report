@@ -12,7 +12,7 @@ description: 生成需求周报：解析需求表 xlsx 中最新一周块（表�
 - 落盘文件固定命名（禁止自创其他文件名）：requirements.xlsx（步骤1 取数）、weekly-report.docx / title.txt / inquiries.json（步骤2 产出）、existing.json（步骤4.1 列表回执）、verify.json（步骤4.4 回执验证）、err.log（stderr 日志）
 - 日志：步骤1-5 各命令 stderr 统一追加 `2>> err.log`；失败通知的错误摘要从 err.log 读取
 - ID 提取：所有 ID 一律从命令回执或 config.json 程序化提取，禁止手打眼抄
-- 失败处理：任一步失败 → 停止后续步骤、保留本地产物、单聊通知 <config.notifyTo> "周报生成失败：<步骤序号+错误摘要>"
+- 失败处理：任一步失败 → 停止后续步骤、保留本地产物、单聊通知 <config.notifyToMap> 中每个人（按值 uid 发送、每人同内容）"周报生成失败：<步骤序号+错误摘要>"
   - 例外：dws 未登录类失败无法单聊（`dws chat +dm` 自身需登录态），改为在当前运行结果报告
 
 ## 执行流程
@@ -29,7 +29,7 @@ description: 生成需求周报：解析需求表 xlsx 中最新一周块（表�
    3. `dws doc +import --file ./weekly-report.docx --name "$(cat title.txt)" [--folder <config.folderId>] --yes --format json`
    4. 回执验证：`dws drive +list --folder <config.folderId> --format json > verify.json`，确认 verify.json 中返回名称**去掉扩展名（如 .adoc）后**等于 title.txt；不在=按失败处理
    - URL=返回的 url 字段；无 url 则拼 `https://alidocs.dingtalk.com/i/nodes/` + 返回的 nodeId
-5. 通知：`dws chat +dm --to <config.notifyTo> --content "周报写好了，请检查：<URL>" --yes --format json`；`<URL>` 为占位符，必须替换为真实链接后才可发送；"无法追问"名单非空时追加一行声明
+5. 通知：对 config.notifyToMap 中每个条目（姓名→uid，按 JSON 键插入顺序）执行 `dws chat +dm --to <条目值> --content "<渲染后的 config.notifyTemplate>" --yes --format json`；渲染规则：{to}=条目键（姓名）、{title}=title.txt 内容、{url}=文档链接，所有占位符必须替换为真实值后才可发送；notifyToMap 缺字段或空映射、条目值为空、notifyTemplate 缺字段 → 按失败处理；"无法追问"名单非空时追加一行声明；任一条目发送失败 → 按失败处理（摘要注明失败姓名）
 
 ## 解析要点
 - 列映射/表名/人员顺序/色值/文案模板等**一切取值以 config.json 为准**
